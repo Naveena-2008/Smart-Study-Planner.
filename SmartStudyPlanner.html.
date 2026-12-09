@@ -1,0 +1,506 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Study Planner</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+        }
+
+        header {
+            background: #2563eb;
+            color: white;
+            text-align: center;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        header h1 {
+            margin-bottom: 10px;
+        }
+
+        .dashboard {
+            display: flex;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .card {
+            flex: 1;
+            background: white;
+            padding: 22px;
+            text-align: center;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #ddd;
+        }
+
+        .card p {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2563eb;
+            margin-top: 10px;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #ddd;
+        }
+
+        h2 {
+            color: #1e40af;
+            margin-bottom: 18px;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 11px 16px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 15px;
+            background: #e5e7eb;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        #progressFill {
+            height: 100%;
+            width: 0%;
+            background: #22c55e;
+            transition: width 0.3s;
+        }
+
+        .filters, .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+
+        .filters button {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .filters button.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .task-card {
+            background: #f8fafc;
+            border-left: 5px solid #2563eb;
+            padding: 18px;
+            margin-bottom: 12px;
+            border-radius: 7px;
+        }
+
+        .task-card.completed {
+            border-left-color: #22c55e;
+        }
+
+        .task-card.completed h3 {
+            text-decoration: line-through;
+            color: #64748b;
+        }
+
+        .task-card p {
+            margin-top: 8px;
+        }
+
+        .complete-btn {
+            background: #16a34a;
+        }
+
+        .edit-btn {
+            background: #f59e0b;
+        }
+
+        .delete-btn {
+            background: #ef4444;
+        }
+
+        .empty {
+            text-align: center;
+            color: #64748b;
+            padding: 20px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #64748b;
+        }
+
+        @media (max-width: 600px) {
+            .dashboard {
+                flex-direction: column;
+            }
+
+            header h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>📚 Smart Study Planner</h1>
+        <p>Plan Smart. Study Better. Achieve More!</p>
+    </header>
+
+    <section class="dashboard">
+
+        <div class="card">
+            <h3>Total Tasks</h3>
+            <p id="total">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Completed</h3>
+            <p id="completed">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Pending</h3>
+            <p id="pending">0</p>
+        </div>
+
+    </section>
+
+    <section class="section">
+        <h2>📊 Study Progress</h2>
+
+        <div class="progress-bar">
+            <div id="progressFill"></div>
+        </div>
+
+        <p id="progressText">0% Completed</p>
+    </section>
+
+    <section class="section">
+
+        <h2 id="formHeading">➕ Add Study Task</h2>
+
+        <form id="taskForm">
+
+            <input
+                type="text"
+                id="title"
+                placeholder="Enter task name"
+                required
+            >
+
+            <input
+                type="text"
+                id="subject"
+                placeholder="Enter subject"
+                required
+            >
+
+            <label for="date">Due Date</label>
+            <input type="date" id="date" required>
+
+            <select id="priority">
+                <option value="Low">Low Priority</option>
+                <option value="Medium" selected>Medium Priority</option>
+                <option value="High">High Priority</option>
+            </select>
+
+            <button type="submit" id="submitBtn">Add Task</button>
+
+            <button type="button" id="cancelBtn" hidden>
+                Cancel Edit
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="section">
+
+        <h2>📝 My Study Tasks</h2>
+
+        <div class="filters">
+            <button type="button" data-filter="All" class="active">All</button>
+            <button type="button" data-filter="Pending">Pending</button>
+            <button type="button" data-filter="Completed">Completed</button>
+        </div>
+
+        <div id="taskList"></div>
+
+    </section>
+
+    <footer>
+        <p>Developed by Naveena R</p>
+    </footer>
+
+</div>
+
+<script>
+
+    let tasks = JSON.parse(localStorage.getItem("studyTasks")) || [];
+    let editingId = null;
+    let currentFilter = "All";
+
+    const form = document.getElementById("taskForm");
+    const title = document.getElementById("title");
+    const subject = document.getElementById("subject");
+    const date = document.getElementById("date");
+    const priority = document.getElementById("priority");
+    const taskList = document.getElementById("taskList");
+
+    function saveTasks() {
+        localStorage.setItem("studyTasks", JSON.stringify(tasks));
+    }
+
+    form.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const taskData = {
+            title: title.value.trim(),
+            subject: subject.value.trim(),
+            date: date.value,
+            priority: priority.value
+        };
+
+        if (editingId !== null) {
+            const task = tasks.find(t => t.id === editingId);
+            Object.assign(task, taskData);
+            editingId = null;
+            document.getElementById("formHeading").textContent = "➕ Add Study Task";
+            document.getElementById("submitBtn").textContent = "Add Task";
+            document.getElementById("cancelBtn").hidden = true;
+        } else {
+            tasks.push({
+                id: Date.now(),
+                ...taskData,
+                completed: false
+            });
+        }
+
+        saveTasks();
+        form.reset();
+        priority.value = "Medium";
+        displayTasks();
+    });
+
+    function displayTasks() {
+        taskList.innerHTML = "";
+
+        const filtered = tasks.filter(task => {
+            if (currentFilter === "Pending") return !task.completed;
+            if (currentFilter === "Completed") return task.completed;
+            return true;
+        });
+
+        if (filtered.length === 0) {
+            taskList.innerHTML = '<p class="empty">No study tasks found!</p>';
+        }
+
+        filtered.forEach(task => {
+            const card = document.createElement("div");
+            card.className = "task-card";
+
+            if (task.completed) {
+                card.classList.add("completed");
+            }
+
+            const heading = document.createElement("h3");
+            heading.textContent = task.title;
+
+            const subjectInfo = document.createElement("p");
+            subjectInfo.textContent = "Subject: " + task.subject;
+
+            const dateInfo = document.createElement("p");
+            dateInfo.textContent = "Due Date: " + task.date;
+
+            const priorityInfo = document.createElement("p");
+            priorityInfo.textContent = "Priority: " + task.priority;
+
+            const statusInfo = document.createElement("p");
+            statusInfo.textContent = task.completed
+                ? "Status: Completed"
+                : "Status: Pending";
+
+            const actions = document.createElement("div");
+            actions.className = "actions";
+
+            const completeBtn = document.createElement("button");
+            completeBtn.className = "complete-btn";
+            completeBtn.textContent = task.completed
+                ? "Mark Pending"
+                : "Complete";
+
+            completeBtn.onclick = () => toggleTask(task.id);
+
+            const editBtn = document.createElement("button");
+            editBtn.className = "edit-btn";
+            editBtn.textContent = "Edit";
+            editBtn.onclick = () => editTask(task.id);
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.className = "delete-btn";
+            deleteBtn.textContent = "Delete";
+            deleteBtn.onclick = () => deleteTask(task.id);
+
+            actions.append(completeBtn, editBtn, deleteBtn);
+
+            card.append(
+                heading,
+                subjectInfo,
+                dateInfo,
+                priorityInfo,
+                statusInfo,
+                actions
+            );
+
+            taskList.appendChild(card);
+        });
+
+        updateDashboard();
+    }
+
+    function updateDashboard() {
+        const total = tasks.length;
+        const completed = tasks.filter(t => t.completed).length;
+        const pending = total - completed;
+
+        const percentage = total === 0
+            ? 0
+            : Math.round((completed / total) * 100);
+
+        document.getElementById("total").textContent = total;
+        document.getElementById("completed").textContent = completed;
+        document.getElementById("pending").textContent = pending;
+
+        document.getElementById("progressFill").style.width =
+            percentage + "%";
+
+        document.getElementById("progressText").textContent =
+            percentage + "% Completed";
+    }
+
+    function toggleTask(id) {
+        const task = tasks.find(t => t.id === id);
+        task.completed = !task.completed;
+
+        saveTasks();
+        displayTasks();
+    }
+
+    function editTask(id) {
+        const task = tasks.find(t => t.id === id);
+
+        title.value = task.title;
+        subject.value = task.subject;
+        date.value = task.date;
+        priority.value = task.priority;
+
+        editingId = id;
+
+        document.getElementById("formHeading").textContent = "✏️ Edit Study Task";
+        document.getElementById("submitBtn").textContent = "Update Task";
+        document.getElementById("cancelBtn").hidden = false;
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("cancelBtn").addEventListener("click", function() {
+        editingId = null;
+        form.reset();
+        priority.value = "Medium";
+
+        document.getElementById("formHeading").textContent = "➕ Add Study Task";
+        document.getElementById("submitBtn").textContent = "Add Task";
+        this.hidden = true;
+    });
+
+    function deleteTask(id) {
+        if (!confirm("Are you sure you want to delete this task?")) {
+            return;
+        }
+
+        tasks = tasks.filter(t => t.id !== id);
+
+        if (editingId === id) {
+            editingId = null;
+            form.reset();
+            priority.value = "Medium";
+            document.getElementById("formHeading").textContent = "➕ Add Study Task";
+            document.getElementById("submitBtn").textContent = "Add Task";
+            document.getElementById("cancelBtn").hidden = true;
+        }
+
+        saveTasks();
+        displayTasks();
+    }
+
+    document.querySelectorAll("[data-filter]").forEach(button => {
+        button.addEventListener("click", function() {
+            currentFilter = this.dataset.filter;
+
+            document.querySelectorAll("[data-filter]").forEach(btn => {
+                btn.classList.remove("active");
+            });
+
+            this.classList.add("active");
+            displayTasks();
+        });
+    });
+
+    displayTasks();
+
+</script>
+
+</body>
+</html>
